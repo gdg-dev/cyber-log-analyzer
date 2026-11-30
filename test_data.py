@@ -18,11 +18,21 @@ def sample_data():
     }
     ],
     "budget":100}
- 
 
 
 
-
+@pytest.mark.parametrize(
+        ('given_input', 'expected_output'),
+        [pytest.param("hello",False , id="Normal"),
+        pytest.param(True, False, id='bool'),            
+        pytest.param(-50,False, id='Negative'),    
+        pytest.param(0,False, id='Zero'),    
+        pytest.param(100,True, id='Positive'),]  
+                   
+)
+def test_values(given_input, expected_output, sample_data):
+    sample_data["expenses"][0]["value"] = given_input
+    assert validate_json_data(sample_data) is expected_output
 
 
 def test_json_validator(sample_data):
