@@ -134,7 +134,7 @@ def validate_json_data(data):
             elif not math.isfinite(expense['value']) :
                 expense_error["errors"].append("The value number is not finite")
             
-            elif expense['value'] <= 0:
+            elif expense['value'] < 0:
                 expense_error["errors"].append("The value cannot be negative")
 
         except KeyError:
@@ -352,7 +352,7 @@ def menu(budget_now):
             print("\nThe given category is incorrect please try again later")
 
         else:
-            expenses_by_category = filter_expenses("", category)
+            expenses_by_category = filter_expenses("","", category)
             spent, remaining = calculate_total(expenses_by_category, budget_now)
             show_expenses(expenses_by_category)
             print(f"\nTotal spent ->€{spent:.2f},Remaining €{remaining:.2f}")
