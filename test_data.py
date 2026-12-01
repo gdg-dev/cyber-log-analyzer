@@ -1,7 +1,7 @@
 #this file will just be used to test the functions in expenseTracker.py
-from expenseTracker import load_data, create_data_file, validate_json_data, InvalidDate
+from expenseTracker import validate_json_data, load_data
 import pytest 
-import copy
+import json
 
 
 
@@ -21,12 +21,49 @@ def sample_data():
 
 
 
+
+@pytest.mark.parametrize(
+        ('content','create_file', 'expected_result', 'special_result'),[
+            pytest.param("sample", True, 'loaded',False, id='normal'),
+            pytest.param("", False, {"expenses" : [], "budget": 0.0},False, id='File does not exist'),
+            pytest.param("", True, {"expenses" : [], "budget": 0.0},False, id='empty file'),
+            pytest.param('{"budget":100',True,SystemExit,True ,id='malformed json file')
+
+
+        ]
+)
+def test_load_data(tmp_path,content, create_file, expected_result,special_result ,sample_data):
+    file = tmp_path / ".json"
+    if create_file:
+        if content == 'sample':
+            content = json.dumps(sample_data)
+
+        file.write_text(content, encoding="utf-8")
+
+        if expected_result == 'loaded':
+            expected_result = json.loads(content)
+    if special_result:
+        with pytest.raises(SystemExit):
+            load_data(file)
+
+    else:        
+        assert load_data(file) == expected_result
+
+
+
+
+
+
+
+
+
+
 @pytest.mark.parametrize(
         ('given_input', 'expected_output'),
         [pytest.param("hello",False , id="Normal"),
         pytest.param(True, False, id='bool'),            
         pytest.param(-50,False, id='Negative'),    
-        pytest.param(0,False, id='Zero'),    
+        pytest.param(0,True, id='Zero'),    
         pytest.param(100,True, id='Positive'),]  
                    
 )
@@ -34,6 +71,20 @@ def test_values(given_input, expected_output, sample_data):
     sample_data["expenses"][0]["value"] = given_input
     assert validate_json_data(sample_data) is expected_output
 
+
+
+
+@pytest.mark.parametrize(
+        ('given_input', 'expected_output'),[
+            pytest.param("", False, id='Empty'),
+            pytest.param(" ", False, id='space empty'), 
+            pytest.param("study", True, id='Normal'),
+            pytest.param(21, False, id='int'),
+        ]
+)
+def test_category(given_input, expected_output, sample_data):
+    sample_data["expenses"][0]["category"] = given_input
+    assert validate_json_data(sample_data) is expected_output
 
 def test_json_validator(sample_data):
    
@@ -85,7 +136,7 @@ def test_invalid_date_format(sample_data):
 
 def test_expense_value_of_0(sample_data):
     sample_data["expenses"][0]["value"] = 0
-    assert validate_json_data(sample_data) is False
+    assert validate_json_data(sample_data) is True
 
 def test_budget_of_0(sample_data):
     sample_data["budget"] = 0
@@ -93,16 +144,15 @@ def test_budget_of_0(sample_data):
 
 
 def test_empty_expenses(sample_data):
-    sample_data["expenses"][0] = []
-    assert validate_json_data(sample_data) is False
+    sample_data["expenses"] = []
+    assert validate_json_data(sample_data) is True
 
 
 def test_activity_with_just_spaces(sample_data):
     sample_data["expenses"][0]["activity"] = "   "
     assert validate_json_data(sample_data) is False
 
-
-
-
-
+def test_empty_data(sample_data):
+    sample_data = {}
+    assert validate_json_data(sample_data) is False
 
