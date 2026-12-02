@@ -27,7 +27,13 @@ def sample_data():
             pytest.param("sample", True, 'loaded',False, id='normal'),
             pytest.param("", False, {"expenses" : [], "budget": 0.0},False, id='File does not exist'),
             pytest.param("", True, {"expenses" : [], "budget": 0.0},False, id='empty file'),
-            pytest.param('{"budget":100',True,SystemExit,True ,id='malformed json file')
+            pytest.param('{"budget":100',True,SystemExit,True ,id='malformed json file'),
+            pytest.param('missing_data_sample', True, ValueError, True, id='missing expenses'),
+            pytest.param("[]", True, ValueError, True, id='json list'),
+            pytest.param('"this is a string"', True, ValueError, True, id='json string'), 
+            pytest.param("12", True, ValueError, True, id='json int/float'),
+            pytest.param("null", True, ValueError, True, id='json in null'),
+            pytest.param("true", True, ValueError, True, id='json is bool')
 
 
         ]
@@ -38,12 +44,18 @@ def test_load_data(tmp_path,content, create_file, expected_result,special_result
         if content == 'sample':
             content = json.dumps(sample_data)
 
+        elif content == 'missing_data_sample':
+            sample_data["expenses"][0] = {}
+            content = json.dumps(sample_data)
+  
+
+
         file.write_text(content, encoding="utf-8")
 
         if expected_result == 'loaded':
             expected_result = json.loads(content)
     if special_result:
-        with pytest.raises(SystemExit):
+        with pytest.raises(expected_result):
             load_data(file)
 
     else:        
