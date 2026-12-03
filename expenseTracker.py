@@ -6,30 +6,38 @@ import os
 
 
 
-
 date_format = "%d/%m/%Y"
+
+def _default_data():
+    return {'expenses':[], 'budget': 0.0}
+
+def _create_default(file_name):
+    create_data_file([], 0.0, file_name)
+    return _default_data()
 
 
 def load_data(file_name="expenses_data.json"):
     #this function loads the data from the json file and returns it to the expenses variable
+    
+    
     try:
         with open(file_name, "r") as file:
-            y = file.read()
+            content = file.read()
             
-            striped_y = y.strip()
+            striped_content = content.strip()
 
-            if not striped_y:  #no data neither empty data like ""
+            if not striped_content:  #no data neither empty data like ""
                 print("empty_file")
-                x = {"expenses" : [], "budget": 0.0}
-                create_data_file([], 0.0)
-                return x
-
+                return _create_default(file_name)
+                
+                
+                
             else:
-                x = json.loads(y)
+                data = json.loads(content)
+                print(data)
                 
                 
                 
-                   
 
     except json.JSONDecodeError as e :
         raise SystemExit(f"Error the file has wrong format stoping program... {e}")
@@ -37,15 +45,16 @@ def load_data(file_name="expenses_data.json"):
     
     except FileNotFoundError:
         print("Error the file wanted is not found. -creating a new file...")
-        create_data_file(data=[], budget_num=0.0)
-        return load_data()
+        return _create_default(file_name)
+        
+        
     else:
         
         
-        if not validate_json_data(x):
+        if not validate_json_data(data):
             raise ValueError("the file has invalid data")
-        return x
-    
+        return data
+        
 
 
 
