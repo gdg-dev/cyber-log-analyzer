@@ -1,5 +1,5 @@
 #this file will just be used to test the functions in expenseTracker.py
-from expenseTracker import validate_json_data, load_data
+from expenseTracker import validate_json_data, load_data, create_data_file
 import pytest 
 import json
 
@@ -67,8 +67,24 @@ def test_load_data(tmp_path,content, create_file, expected_result,special_result
 
 
 
+#testing create_data_file
+
+def test_create_data_file(tmp_path, sample_data):
+    file_path = tmp_path / ".json"
+
+    create_data_file(sample_data['expenses'], sample_data['budget'], file_path)
 
 
+    with open(file_path, "r") as file:
+        seen_file = json.load(file)
+
+    expected ={
+        "expenses": sample_data["expenses"],
+        "budget": sample_data["budget"]
+    }
+
+    assert seen_file == expected
+    
 
 @pytest.mark.parametrize(
         ('given_input', 'expected_output'),
