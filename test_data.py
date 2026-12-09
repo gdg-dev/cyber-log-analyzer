@@ -1,5 +1,5 @@
 #this file will just be used to test the functions in expenseTracker.py
-from expenseTracker import validate_json_data, load_data, create_data_file
+from expenseTracker import validate_json_data, create_data_file
 import pytest 
 import json
 
@@ -22,60 +22,52 @@ def sample_data():
 
 
 
+#testting validate_json_data
+
 @pytest.mark.parametrize(
-        ('content','create_file', 'expected_result', 'special_result'),[
-            pytest.param("sample", True, 'loaded',False, id='normal'),
-            pytest.param("", False, {"expenses" : [], "budget": 0.0},False, id='File does not exist'),
-            pytest.param("", True, {"expenses" : [], "budget": 0.0},False, id='empty file'),
-            pytest.param('{"budget":100',True,SystemExit,True ,id='malformed json file'),
-            pytest.param('missing_data_sample', True, ValueError, True, id='missing expenses'),
-            pytest.param("[]", True, ValueError, True, id='json list'),
-            pytest.param('"this is a string"', True, ValueError, True, id='json string'), 
-            pytest.param("12", True, ValueError, True, id='json int/float'),
-            pytest.param("null", True, ValueError, True, id='json in null'),
-            pytest.param("true", True, ValueError, True, id='json is bool')
+        'given_data',
+        [
+            {'expenses':[
+                {"activity": "study",
+                 "location": "home",
+                 "value": 0,
+                 "category": "self learning",
+                 "date": 2/8/2026}],
+            'budget': 100,},
+
+            {'expenses':[
+                {"activity": "study",
+                 "category": "self learning",
+                 "date": 2/8/2026}],
+            'budget': 100,},
+
+            {'expenses':[
+                {"activity": "study",
+                 "value": 0,
+                 "category": "self learning",
+                 "date": 2026}],
+            'budget': 100,},
+
+            
+            
 
 
-        ]
-)
-def test_load_data(tmp_path,content, create_file, expected_result,special_result ,sample_data):
-    file = tmp_path / ".json"
-    if create_file:
-        if content == 'sample':
-            content = json.dumps(sample_data)
+        ],ids=['invalid key -> location', 'missing key -> value', 'invalid date'])
 
-        elif content == 'missing_data_sample':
-            sample_data["expenses"][0] = {}
-            content = json.dumps(sample_data)
-  
-
-
-        file.write_text(content, encoding="utf-8")
-
-        if expected_result == 'loaded':
-            expected_result = json.loads(content)
-    if special_result:
-        with pytest.raises(expected_result):
-            load_data(file)
-
-    else:        
-        assert load_data(file) == expected_result
-
-
-
-
-
-
+def test_validate_json_data_is_False(given_data):
+    assert validate_json_data(given_data) is False
+        
+        
 
 #testing create_data_file
 
-def test_create_data_file(tmp_path, sample_data):
-    file_path = tmp_path / ".json"
+def test_create_data_file_writes_expenses_and_budget(tmp_path, sample_data):
+    file_path = tmp_path / "test.json"
 
     create_data_file(sample_data['expenses'], sample_data['budget'], file_path)
 
 
-    with open(file_path, "r") as file:
+    with open(file_path, "r", encoding='utf-8') as file:
         seen_file = json.load(file)
 
     expected ={
